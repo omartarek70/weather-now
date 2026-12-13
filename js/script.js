@@ -1,6 +1,7 @@
 let result = document.getElementById("reslut");
 let searchBtn = document.getElementById("btn-search");
 let cityRef = document.getElementById("city");
+let suggestions = document.getElementById("suggestions");
 
 // Open-Meteo reports conditions as WMO weather codes.
 const WEATHER_CODES = {
@@ -34,8 +35,20 @@ const WEATHER_CODES = {
     99: { text: "Thunderstorm with hail", icon: "fa-cloud-bolt" }
 };
 
+// Photon returns streets and houses too; only places make sense here.
+const PLACE_TYPES = ["city", "town", "village", "hamlet", "locality", "district",
+    "county", "state", "region", "country", "administrative"];
+
+let found = [];
+let timer = null;
+let requestId = 0;
+
 function describe(code) {
     return WEATHER_CODES[code] || { text: "Current conditions", icon: "fa-cloud-sun" };
+}
+
+function isArabic(text) {
+    return /[\u0600-\u06FF]/.test(text);
 }
 
 function showMessage(text) {
@@ -48,12 +61,11 @@ function showMessage(text) {
 
 function showWeather(place, current, daily) {
     let condition = describe(current.weather_code);
-    let where = [place.name, place.country].filter(Boolean).join(", ");
     let min = Math.round(daily.temperature_2m_min[0]);
     let max = Math.round(daily.temperature_2m_max[0]);
 
     result.innerHTML = `<div class="data">
-                    <h1>${where}</h1>
+                    <h1>${place.label}</h1>
 
                     <h2>${condition.text}</h2>
 
@@ -69,27 +81,12 @@ function showWeather(place, current, daily) {
                 </div>`;
 }
 
-async function searchCity(name) {
-    let query = (name || "").trim();
-    if (!query) {
-        showMessage("Type a city name first.");
-        return;
-    }
-
+async function loadWeather(place) {
+    clearSuggestions();
+    cityRef.value = place.name;
     showMessage("Loading&hellip;");
 
     try {
-        let geoRes = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" +
-            encodeURIComponent(query) + "&count=1&language=en&format=json");
-        if (!geoRes.ok) throw new Error("geocoding request failed");
-        let geo = await geoRes.json();
-        let place = geo.results && geo.results[0];
-
-        if (!place) {
-            showMessage(`No city found for "${query}".`);
-            return;
-        }
-
         let forecastRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + place.latitude +
             "&longitude=" + place.longitude +
             "&current=temperature_2m,weather_code" +
@@ -105,14 +102,165 @@ async function searchCity(name) {
     }
 }
 
-searchBtn.addEventListener("click", function () {
-    searchCity(cityRef.value);
+function clearSuggestions() {
+    found = [];
+    suggestions.innerHTML = "";
+}
+
+function placeLabel(props) {
+    let name = props.name || props.city || "";
+    let parts = [];
+    if (props.state && props.state !== name) parts.push(props.state);
+    if (props.country && props.country !== name) parts.push(props.country);
+    return { name: name, where: parts.join(", ") };
+}
+
+function renderSuggestions(places) {
+    found = places;
+    suggestions.innerHTML = "";
+
+    places.forEach(function (place) {
+        let button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = `${place.name}` +
+            (place.where ? ` <span class="country">${place.where}</span>` : "");
+        button.addEventListener("click", function () {
+            loadWeather(place);
+        });
+        suggestions.appendChild(button);
+    });
+}
+
+async function suggestFromOpenMeteo(q, id) {
+    let res = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(q) + "&count=8&language=ar&format=json");
+    if (!res.ok) throw new Error("geocoding request failed");
+    let data = await res.json();
+    if (id !== requestId) return [];
+
+    return (data.results || []).map(function (place) {
+        let where = [place.admin1, place.country].filter(function (part) {
+            return part && part !== place.name && !(part.indexOf(place.name) !== -1);
+        }).join(", ");
+        return {
+            name: place.name,
+            where: where,
+            label: place.name + (where ? ", " + where : ""),
+            latitude: place.latitude,
+            longitude: place.longitude
+        };
+    });
+}
+
+async function suggest(query) {
+    let q = query.trim();
+    if (q.length < 1) {
+        clearSuggestions();
+        return;
+    }
+
+    let id = ++requestId;
+
+    // Arabic names: Open-Meteo's geocoder with language=ar returns the Arabic
+    // name and country, which Photon does not. Photon stays the fallback.
+    if (isArabic(q)) {
+        try {
+            let places = await suggestFromOpenMeteo(q, id);
+            if (id !== requestId) return;
+            if (places.length) {
+                renderSuggestions(places.slice(0, 6));
+                return;
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+    // Ask Photon for towns and cities only; without the filter a prefix like
+    // "ca" comes back as countries instead of places.
+    let url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) +
+        "&limit=10&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village";
+    if (!isArabic(q)) url += "&lang=en";
+
+    try {
+        let res = await fetch(url);
+        if (!res.ok) throw new Error("suggestion request failed");
+        let data = await res.json();
+        if (id !== requestId) return;
+
+        let seen = {};
+        let places = [];
+
+        (data.features || []).forEach(function (feature) {
+            let props = feature.properties || {};
+            if (props.type && PLACE_TYPES.indexOf(props.type) === -1) return;
+            if (!props.name || !feature.geometry) return;
+
+            let coords = feature.geometry.coordinates;
+            let label = placeLabel(props);
+            let key = label.name + "|" + label.where;
+            if (seen[key]) return;
+            seen[key] = true;
+
+            places.push({
+                name: label.name,
+                where: label.where,
+                label: label.name + (label.where ? ", " + label.where : ""),
+                latitude: coords[1],
+                longitude: coords[0]
+            });
+        });
+
+        renderSuggestions(places.slice(0, 6));
+    } catch (error) {
+        console.error(error);
+        clearSuggestions();
+    }
+}
+
+async function searchCity(name) {
+    let query = (name || "").trim();
+    if (!query) {
+        showMessage("Type a city name first.");
+        return;
+    }
+
+    if (found.length) {
+        loadWeather(found[0]);
+        return;
+    }
+
+    showMessage("Searching&hellip;");
+    await suggest(query);
+
+    if (found.length) {
+        loadWeather(found[0]);
+    } else {
+        showMessage(`No city found for "${query}".`);
+    }
+}
+
+cityRef.addEventListener("input", function () {
+    clearTimeout(timer);
+    let value = cityRef.value;
+    timer = setTimeout(function () {
+        suggest(value);
+    }, 280);
 });
 
 cityRef.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
-        searchCity(cityRef.value);
+        event.preventDefault();
+        if (found.length) {
+            loadWeather(found[0]);
+        } else {
+            searchCity(cityRef.value);
+        }
     }
 });
 
-searchCity("Cairo");
+searchBtn.addEventListener("click", function () {
+    searchCity(cityRef.value);
+});
+
+// First paint, so the card is never empty.
+loadWeather({ name: "Cairo", label: "Cairo, Egypt", latitude: 30.06263, longitude: 31.24967 });
