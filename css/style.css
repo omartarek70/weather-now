@@ -18,6 +18,8 @@ body {
 .background {
   position: relative;
   width: 440px;
+  margin-left: auto;
+  margin-right: auto;
   transition: all 0.8s ease;
 }
 
@@ -205,8 +207,6 @@ h2 {
     .background {
         width: calc(100% - 32px);
         max-width: 440px;
-        margin-left: auto;
-        margin-right: auto;
     }
 
     .search {
