@@ -131,9 +131,9 @@ function renderSuggestions(places) {
     });
 }
 
-async function suggestFromOpenMeteo(q, id) {
+async function suggestFromOpenMeteo(q, id, lang) {
     let res = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" +
-        encodeURIComponent(q) + "&count=8&language=ar&format=json");
+        encodeURIComponent(q) + "&count=8&language=" + lang + "&format=json");
     if (!res.ok) throw new Error("geocoding request failed");
     let data = await res.json();
     if (id !== requestId) return [];
@@ -163,9 +163,11 @@ async function suggest(query) {
 
     // Arabic names: Open-Meteo's geocoder with language=ar returns the Arabic
     // name and country, which Photon does not. Photon stays the fallback.
-    if (isArabic(q)) {
+    let arabic = isArabic(q);
+
+    if (arabic) {
         try {
-            let places = await suggestFromOpenMeteo(q, id);
+            let places = await suggestFromOpenMeteo(q, id, "ar");
             if (id !== requestId) return;
             if (places.length) {
                 renderSuggestions(places.slice(0, 6));
@@ -210,6 +212,20 @@ async function suggest(query) {
             });
         });
 
+        if (places.length) {
+            renderSuggestions(places.slice(0, 6));
+            return;
+        }
+    } catch (error) {
+        console.error(error);
+    }
+
+    // Photon is the better prefix matcher, but it is a single free host: when
+    // it is unreachable, fall back to Open-Meteo's geocoder so typing still
+    // offers places instead of nothing.
+    try {
+        let places = await suggestFromOpenMeteo(q, id, arabic ? "ar" : "en");
+        if (id !== requestId) return;
         renderSuggestions(places.slice(0, 6));
     } catch (error) {
         console.error(error);
