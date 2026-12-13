@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather now | current conditions and a 5-day forecast</title>
+  <meta name="description" content="Type a city and get current conditions plus a five-day forecast. Uses the free Open-Meteo API, no key and no backend.">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="app">
+    <header class="app__head">
+      <h1>Weather now</h1>
+      <p class="app__sub">Current conditions and a five-day forecast for any city. No key, no backend &mdash; the page
+        calls Open-Meteo directly.</p>
+    </header>
+
+    <form id="search" class="search" autocomplete="off">
+      <label class="visually-hidden" for="city">City</label>
+      <input id="city" type="search" placeholder="Try Cairo, Tokyo or Lisbon" required>
+      <button type="submit">Get forecast</button>
+    </form>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <section id="result" class="result" hidden>
+      <div class="now">
+        <div class="now__place">
+          <h2 id="place">&nbsp;</h2>
+          <p id="coords" class="now__coords"></p>
+        </div>
+        <div class="now__temp">
+          <span id="temp" class="now__degrees"></span>
+          <span id="icon" class="now__icon" aria-hidden="true"></span>
+        </div>
+        <p id="condition" class="now__condition"></p>
+        <dl class="now__facts">
+          <div><dt>Feels like</dt><dd id="feels"></dd></div>
+          <div><dt>Humidity</dt><dd id="humidity"></dd></div>
+          <div><dt>Wind</dt><dd id="wind"></dd></div>
+          <div><dt>Today</dt><dd id="range"></dd></div>
+        </dl>
+      </div>
+
+      <h3 class="forecast__title">Next five days</h3>
+      <ul id="forecast" class="forecast"></ul>
+
+      <p class="source">Data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+        Times are local to the city.</p>
+    </section>
+
+    <footer class="app__foot">
+      <p>Demo project by Omar Tarek &middot; <a href="https://github.com/omartarek70/weather-now">source on GitHub</a>
+      </p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
