@@ -2,7 +2,7 @@
 
 Type a city and the page shows its current conditions. One static page, no build step, no backend, no API key.
 
-**Live:** https://weather-now-tawny-nine.vercel.app/
+**Live:** https://omartarek70.github.io/weather-now/
 
 ## What is in here
 

@@ -4,9 +4,18 @@
   box-sizing: border-box;
 }
 
+html {
+  /* Painted edge to edge so no strip of browser default can show through
+     under the gradient on a phone. */
+  background: linear-gradient(135deg, #6bbcff, #b2e0ff);
+  background-color: #6bbcff;
+  min-height: 100%;
+}
+
 body {
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(135deg, #6bbcff, #b2e0ff);
   display: flex;
   justify-content: center;
@@ -230,6 +239,12 @@ h2 {
    which is what pushed it off centre). The glow itself is unchanged. */
 .weather {
     width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6bbcff, #b2e0ff);
     overflow: hidden;
 }
 
