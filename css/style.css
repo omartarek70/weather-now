@@ -1,0 +1,226 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(135deg, #6bbcff, #b2e0ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Poppins", sans-serif;
+  overflow: hidden;
+}
+
+.background {
+  position: relative;
+  width: 440px;
+  transition: all 0.8s ease;
+}
+
+.container {
+  /* width: 100%;
+  height: 500px; */
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(25px);
+  padding: 25px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  transition: 0.4s ease;
+}
+
+.container:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 45px rgba(0, 0, 0, 0.35);
+}
+
+.shap {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(80px);
+  border-radius: 50%;
+  z-index: 1;
+  transition: transform 1.5s ease-in-out;
+}
+
+.shap-1 {
+  height: 180px;
+  width: 180px;
+  right: -60px;
+  top: -40px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.shap-2 {
+  height: 280px;
+  width: 280px;
+  bottom: -60px;
+  left: -70px;
+  background: rgba(200, 230, 255, 0.5);
+}
+
+.background:hover .shap-1 {
+  transform: translateY(-10px) rotate(10deg);
+}
+.background:hover .shap-2 {
+  transform: translateY(10px) rotate(-10deg);
+}
+
+.search {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px; 
+  border-bottom: 2px solid #ffffff;
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 5px;
+}
+
+.sea {
+  flex: 1;
+  font-size: 18px;
+  color: black; 
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 10px;
+  text-align: left;
+  transition: 0.3s ease;
+}
+
+.sea::placeholder {
+  color: black;
+  transition: 0.3s;
+}
+
+
+.sea:focus {
+  color: black; 
+}
+
+.btn {
+  padding: 10px 22px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #000;
+  background-color: cornflowerblue;
+  transform: scale(1.05);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+.weather-card-semantic {
+    padding: 20px;
+    width: 200px; 
+}
+
+
+h1 {
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0 0 5px 0;
+    opacity: 0.9;
+    padding-top:30px ;
+    padding-bottom: 30px;
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0 0 20px 0;
+    opacity: 0.7;
+}
+
+.main-temp-details {
+    display: flex; 
+    flex-direction: column;
+    align-items: center;
+    margin: 0 0 20px 0;
+    line-height: 1;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+.icon-placeholder {
+    font-size: 4em;
+    color: transparent; 
+    text-shadow: 0 0 10px white, 0 0 10px white;
+    margin-bottom: 5px; 
+    line-height: 1;
+    display: block;
+}
+
+.temp-value {
+    font-size: 80px; 
+    font-weight: 300; 
+}
+
+.min-max-details {
+    display: flex;
+    justify-content: center;
+    gap: 15px; 
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 20px;
+    margin: 0;
+}
+
+.min-max-details .label {
+    font-size: 20px;
+    opacity: 0.7;
+    text-transform: lowercase;
+    font-weight: normal;
+}
+/* Phone widths: keep the card inside the viewport instead of clipping it. */
+@media (max-width: 480px) {
+    .background {
+        width: calc(100% - 32px);
+        max-width: 440px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .search {
+        width: 100%;
+        gap: 10px;
+    }
+
+    h1 {
+        font-size: 24px;
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .temp-value {
+        font-size: 64px;
+    }
+}
